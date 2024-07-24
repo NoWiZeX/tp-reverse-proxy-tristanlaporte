@@ -1,1 +1,34 @@
-# tp-reverse-proxy-template
+# tp-reverse-proxy-correction
+A reverse proxy doing load balancing to backends
+
+# Flow
+Create a simple reverse-proxy to dispatch requests to either of N instances of the backends (previous app).
+
+```mermaid
+graph LR
+	Client --> R(reverse-proxy)
+	R --> Backend1
+	R --> Backend2
+```
+
+# Routing setup
+- run 3 instances of the TP cats app in parallel using `docker compose`
+- Create a http handler using the standart lib's `httputil.NewSingleHostReverseProxy`, each pointing to docker compose backend service
+- Create a main http handler matching path `/` and calling backend handler
+
+# Improvements
+- Create a `/ping` endpoint answering a success if the reverse-proxy is up
+- Use versioning for the reverse-proxy code too
+- Use HTTPS for connections between the client and the reverse-proxy and still HTTP for the backends.
+
+```mermaid
+graph LR
+	Client -- HTTPS --> R(reverse-proxy)
+	R -- HTTP --> Backend1
+	R -- HTTP --> Backend2
+```
+
+# Manipulations
+
+- send requests to the reverse proxy, observe they reach one of the backend service instance
+- observe they alway reach the same instance
