@@ -35,9 +35,8 @@ func main() {
 		Handler: logReq(mainHandler()),
 	}
 
-	log.Printf("TLS server started with %v, %v, listening on %v\n", serverCertPath, serverKeyPath, server.Addr)
-	log.Fatal(server.ListenAndServeTLS(serverCertPath, serverKeyPath))
-	//log.Fatal(server.ListenAndServe())
+	log.Printf("Server started with %v, %v, listening on %v\n", serverCertPath, serverKeyPath, server.Addr)
+	log.Fatal(server.ListenAndServe())
 }
 
 // High-order function to generate a log for each incoming request

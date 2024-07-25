@@ -12,14 +12,18 @@ graph LR
 ```
 
 # Routing setup
-- run 3 instances of the TP cats app in parallel using `docker compose`
+- run 2 instances of the TP cats app in parallel using `docker compose`
 - Create a http handler using the standart lib's `httputil.NewSingleHostReverseProxy`, each pointing to docker compose backend service
 - Create a main http handler matching path `/` and calling backend handler
 
-# Improvements
-- Create a `/ping` endpoint answering a success if the reverse-proxy is up
-- Use versioning for the reverse-proxy code too
-- Use HTTPS for connections between the client and the reverse-proxy and still HTTP for the backends.
+
+# Manipulations
+
+- send requests to the reverse proxy, observe they reach one of the backend service instance
+- observe they always reach the same instance
+- stop one of the backends
+- observe the new requests get routed to the other instance
+- Use HTTPS for connections between the client and the reverse-proxy and still HTTP for the backends
 
 ```mermaid
 graph LR
@@ -27,8 +31,3 @@ graph LR
 	R -- HTTP --> Backend1
 	R -- HTTP --> Backend2
 ```
-
-# Manipulations
-
-- send requests to the reverse proxy, observe they reach one of the backend service instance
-- observe they alway reach the same instance
