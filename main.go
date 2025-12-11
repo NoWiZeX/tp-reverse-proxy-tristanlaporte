@@ -30,13 +30,13 @@ html
 
 func main() {
 
-	server := &http.Server{
+	server := http.Server{
 		Addr:    ":4443",
 		Handler: logReq(mainHandler()),
 	}
 
 	log.Printf("Server started with %v, %v, listening on %v\n", serverCertPath, serverKeyPath, server.Addr)
-	log.Fatal(server.ListenAndServe())
+	server.ListenAndServe()
 }
 
 // High-order function to generate a log for each incoming request
