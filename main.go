@@ -5,6 +5,8 @@ import (
 	"net/http"
 
 	"html/template"
+	"net/http/httputil"
+	"net/url"
 	"path"
 )
 
@@ -36,7 +38,7 @@ func main() {
 	}
 
 	log.Printf("Server started with %v, %v, listening on %v\n", serverCertPath, serverKeyPath, server.Addr)
-	server.ListenAndServe()
+	server.ListenAndServeTLS(serverCertPath, serverKeyPath)
 }
 
 // High-order function to generate a log for each incoming request
@@ -49,15 +51,20 @@ func logReq(next http.Handler) http.Handler {
 
 func mainHandler() http.Handler {
 
-	// For testing the proxy health. A better approach is with ExecuteTemplate form the html/template package
 	pingHandler := http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
 		pingTemplate.ExecuteTemplate(res, "", version)
 	})
 
+	backend1, _ := url.Parse("http://backend:8080")
+
+	proxy1 := httputil.NewSingleHostReverseProxy(backend1)
+
 	mux := http.NewServeMux()
 
-	// Self hosted
 	mux.Handle("/ping", pingHandler)
+	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		proxy1.ServeHTTP(w, r)
+	}))
 
 	return mux
 }
